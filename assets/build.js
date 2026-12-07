@@ -1,7 +1,7 @@
 /* Optional "watch this page build itself" animation.
    Four cursors draw a box over each block, show its size, then wipe it into view.
    Runs only when a visitor asks for it (or ticked "Play on every visit").
-   Content is never made inert; Skip, Escape, Tab or a click finishes at once. */
+   Content is never made inert; Skip, Escape, Tab or a tap/click finishes at once (scrolling does not). */
 window.SiteBuild = (() => {
   const root = document.documentElement;
   const SEL = '.brand,.nav a,.tools,.hero h1,.role,.chips,.cta,.ph,.fig,.figfoot,.start a,h2,.lede,.about p,.facts,.tabs,.panel,.case,.doc,.sub,.pubs li,.prep,.exp>div,.langs,.tl>li,.edu li,.talks li,.foot p,.links,.small';
@@ -174,6 +174,7 @@ window.SiteBuild = (() => {
       notify();
     };
     const onKey = e => { if (e.key === 'Escape' || e.key === 'Tab') finish(); };
+    /* A completed tap or click skips; a swipe to scroll does not (browsers send no click after a scroll). */
     const onPoint = e => { if (!ctl.contains(e.target)) finish(); };
     const onPause = () => {
       paused = !paused;
@@ -182,7 +183,7 @@ window.SiteBuild = (() => {
     };
     const onSkip = () => finish();
     addEventListener('keydown', onKey);
-    addEventListener('pointerdown', onPoint, { capture: true });
+    addEventListener('click', onPoint, { capture: true });
     pauseBtn.addEventListener('click', onPause);
     document.getElementById('bskip').addEventListener('click', onSkip);
     pauseBtn.textContent = 'Pause';
@@ -201,7 +202,7 @@ window.SiteBuild = (() => {
       ctl.hidden = true;
       removeEventListener('keydown', onKey);
       removeEventListener('scroll', onScroll);
-      removeEventListener('pointerdown', onPoint, { capture: true });
+      removeEventListener('click', onPoint, { capture: true });
       pauseBtn.removeEventListener('click', onPause);
       document.getElementById('bskip').removeEventListener('click', onSkip);
       B.forEach(b => { b.el.style.clipPath = ''; });
