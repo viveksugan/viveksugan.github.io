@@ -6,7 +6,7 @@
 <title>Vivekanandhan Viswanathan</title>
 <meta name="description" content="Dr. Vivekanandhan Viswanathan: neuroscientist turned data scientist, applied AI for SMEs and industry at Hochschule Magdeburg-Stendal.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231f3dff'/%3E%3Cpath d='M3 8h3l3.4 12.4L12.8 8h3l-4.7 16H7.7z M16.2 8h3l3.4 12.4L26 8h3l-4.7 16h-3.4z' fill='%23fff'/%3E%3C/svg%3E">
-<script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-theme',m)}catch(e){}</script>
+<script>try{const m=localStorage.getItem('theme');if(m==='light'||m==='dark')document.documentElement.setAttribute('data-mode',m)}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@
    LAYOUT laptop: blue band with name across the top, the trace beneath, intro and links under it; phone: same order, stacked */
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e17);--ink:light-dark(#0d1222,#e9ecf5);--mut:light-dark(#4a5168,#a6adc2);--blue:light-dark(#1f3dff,#2440f0);--deep:light-dark(#1630d6,#1a30c4);--green:#3ee08f;--line:light-dark(#dfe2ea,#262c3d);--soft:light-dark(#eef1ff,#131a30);--link:light-dark(#1f3dff,#8fa2ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light}:root[data-mode=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
@@ -61,8 +62,8 @@ a{color:var(--link);text-underline-offset:3px}
 .mode:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .mode svg{width:20px;height:20px}
 .mode .sun{display:none}
-:root[data-theme=dark] .mode .sun{display:block}:root[data-theme=dark] .mode .moon{display:none}
-@media (prefers-color-scheme:dark){:root:not([data-theme]) .mode .sun{display:block}:root:not([data-theme]) .mode .moon{display:none}}
+:root[data-mode=dark] .mode .sun,:root[data-theme=dark]:not([data-mode]) .mode .sun{display:block}:root[data-mode=dark] .mode .moon,:root[data-theme=dark]:not([data-mode]) .mode .moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme]):not([data-mode]) .mode .sun{display:block}:root:not([data-theme]):not([data-mode]) .mode .moon{display:none}}
 .mode::after{content:attr(data-tip);position:absolute;top:calc(100% + 8px);right:0;white-space:nowrap;font-size:13px;padding:5px 9px;border-radius:6px;background:var(--ink);color:var(--bg);opacity:0;pointer-events:none;transition:opacity .15s}
 .mode:hover::after,.mode:focus-visible::after{opacity:1}
 body{transition:background-color .3s,color .3s}
@@ -355,10 +356,11 @@ document.querySelectorAll('a[href^="http"]').forEach(l=>{l.target='_blank';l.rel
 /* light / dark toggle: follows the system until the visitor picks a mode */
 {
 const root=document.documentElement,btn=document.getElementById('mode'),mq=matchMedia('(prefers-color-scheme: dark)');
-const shown=()=>{const t=root.getAttribute('data-theme');return t==='dark'||t==='light'?t:(mq.matches?'dark':'light')};
+const pick=a=>{const v=root.getAttribute(a);return v==='dark'||v==='light'?v:null};
+const shown=()=>pick('data-mode')||pick('data-theme')||(mq.matches?'dark':'light');
 const label=()=>{const n=shown()==='dark'?'light':'dark',t=`Switch to ${n} mode`;btn.setAttribute('aria-label',t);btn.dataset.tip=t};
-btn.addEventListener('click',()=>{const n=shown()==='dark'?'light':'dark';root.setAttribute('data-theme',n);try{localStorage.setItem('theme',n)}catch(e){}label()});
-mq.addEventListener('change',label);label();
+btn.addEventListener('click',()=>{const n=shown()==='dark'?'light':'dark';root.setAttribute('data-mode',n);try{localStorage.setItem('theme',n)}catch(e){}label()});
+mq.addEventListener('change',label);new MutationObserver(label).observe(root,{attributes:true,attributeFilter:['data-theme','data-mode']});label();
 }
 
 /* hero trace */
